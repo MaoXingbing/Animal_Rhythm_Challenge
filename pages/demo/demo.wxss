@@ -1,0 +1,97 @@
+.demo-container {
+  padding: 40rpx;
+  min-height: 100vh;
+  background: #f5f5f5;
+}
+
+.title {
+  font-size: 40rpx;
+  font-weight: bold;
+  text-align: center;
+  margin-bottom: 40rpx;
+  color: #333;
+}
+
+.status-box {
+  background: white;
+  padding: 30rpx;
+  border-radius: 20rpx;
+  margin-bottom: 30rpx;
+  text-align: center;
+}
+
+.label {
+  font-size: 28rpx;
+  color: #666;
+}
+
+.status-text {
+  font-size: 28rpx;
+  font-weight: bold;
+  color: #666;
+}
+
+.status-text.recording {
+  color: #FF6B6B;
+  animation: pulse 0.5s infinite alternate;
+}
+
+@keyframes pulse {
+  from { opacity: 0.5; }
+  to { opacity: 1; }
+}
+
+.record-btn {
+  width: 300rpx;
+  height: 300rpx;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #FF6B6B, #FF8E53);
+  color: white;
+  border: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  margin: 40rpx auto;
+  box-shadow: 0 10rpx 40rpx rgba(255, 107, 107, 0.4);
+  font-size: 28rpx;
+  font-weight: bold;
+}
+
+.record-btn.recording {
+  transform: scale(1.05);
+  box-shadow: 0 15rpx 50rpx rgba(255, 107, 107, 0.6);
+}
+
+.mic-icon {
+  font-size: 80rpx;
+  margin-bottom: 10rpx;
+}
+
+.result-box, .log-box {
+  background: white;
+  border-radius: 20rpx;
+  padding: 30rpx;
+  margin-top: 30rpx;
+}
+
+.result-title, .log-title {
+  font-size: 28rpx;
+  font-weight: bold;
+  color: #333;
+  margin-bottom: 20rpx;
+}
+
+.result-text {
+  font-size: 32rpx;
+  color: #2c3e50;
+  min-height: 60rpx;
+  word-break: break-all;
+}
+
+.log-item {
+  font-size: 24rpx;
+  color: #666;
+  padding: 10rpx 0;
+  border-bottom: 1rpx solid #eee;
+}

@@ -1,0 +1,54 @@
+<view class="result-container">
+  <view class="result-card">
+    <view class="result-header">
+      <text class="celebration-emoji">{{celebrationEmoji}}</text>
+      <text class="result-title">游戏结束！</text>
+    </view>
+
+    <view class="score-section">
+      <text class="score-label">最终得分</text>
+      <text class="final-score">{{finalScore}}</text>
+      <text class="score-rank">{{rankText}}</text>
+    </view>
+
+    <view class="statistics">
+      <view class="stat-item">
+        <text class="stat-value">8</text>
+        <text class="stat-label">完成题目</text>
+      </view>
+      <view class="stat-item">
+        <text class="stat-value">{{accuracy}}%</text>
+        <text class="stat-label">正确率</text>
+      </view>
+      <view class="stat-item">
+        <text class="stat-value">60s</text>
+        <text class="stat-label">用时</text>
+      </view>
+    </view>
+
+    <view class="name-input" wx:if="{{!saved}}">
+      <input 
+        class="name-input-field" 
+        placeholder="输入你的昵称" 
+        value="{{username}}"
+        bindinput="onNameInput"
+        maxlength="10"
+      />
+    </view>
+
+    <view class="btn-group">
+      <button class="btn btn-save" bindtap="saveScore" wx:if="{{!saved}}">
+        💾 上传排行榜
+      </button>
+      <button class="btn btn-again" bindtap="playAgain">
+        🔄 再来一局
+      </button>
+      <button class="btn btn-rank" bindtap="goRank">
+        🏆 查看排行榜
+      </button>
+      <button class="btn btn-home" bindtap="goHome">
+        🏠 返回首页
+      </button>
+    </view>
+  </view>
+</view>

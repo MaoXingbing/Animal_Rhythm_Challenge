@@ -1,0 +1,19 @@
+请在此目录放置动物图片：
+- tiger.png     老虎
+- lion.png      狮子
+- elephant.png  大象
+- monkey.png    猴子
+- rabbit.png    兔子
+- panda.png     熊猫
+- fox.png       狐狸
+- zebra.png     斑马
+- penguin.png   企鹅
+- giraffe.png   长颈鹿
+- bear.png      熊
+- deer.png      鹿
+- cat.png       猫
+- dog.png       狗
+- bird.png      鸟
+- fish.png      鱼
+
+如果没有图片，游戏中使用emoji显示也可以正常运行！

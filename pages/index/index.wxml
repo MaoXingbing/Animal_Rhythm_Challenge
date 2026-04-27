@@ -1,0 +1,33 @@
+<view class="container">
+  <view class="header">
+    <text class="emoji">🐯</text>
+    <text class="game-title">动物节奏大挑战</text>
+    <text class="subtitle">跟着节奏说出动物名称！</text>
+  </view>
+  
+  <view class="animal-show">
+    <text class="animal-item">🦁</text>
+    <text class="animal-item">🐘</text>
+    <text class="animal-item">🐵</text>
+    <text class="animal-item">🐰</text>
+  </view>
+
+  <view class="btn-group">
+    <button class="btn btn-start" bindtap="startGame">
+      🎮 开始游戏
+    </button>
+    <button class="btn btn-demo" bindtap="goDemo">
+      🎤 录音测试Demo
+    </button>
+    <button class="btn btn-rank" bindtap="goRank">
+      🏆 排行榜
+    </button>
+    <button class="btn btn-help" bindtap="showHelp">
+      ❓ 游戏说明
+    </button>
+  </view>
+
+  <view class="footer">
+    <text>准备好了吗？挑战你的语速和反应！</text>
+  </view>
+</view>

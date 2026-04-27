@@ -1,0 +1,51 @@
+<view class="game-container">
+  <view class="game-header">
+    <view class="score-display">
+      <text class="score-label">得分</text>
+      <text class="score-value">{{score}}</text>
+    </view>
+    
+    <view class="timer-display">
+      <text class="timer-icon">⏱️</text>
+      <text class="timer-value {{isUrgent ? 'urgent' : ''}}">{{timeLeft}}s</text>
+    </view>
+    
+    <view class="record-status">
+      <view class="recording-indicator {{isRecording ? 'active' : ''}}">
+        <view class="pulse-ring"></view>
+        <text class="mic-small">🎤</text>
+      </view>
+      <text class="record-text">{{isRecording ? '录音中' : '准备'}}</text>
+    </view>
+  </view>
+
+  <view class="animal-grid">
+    <view 
+      class="animal-card {{currentIndex === index ? 'active' : ''}} {{answered[index] ? 'answered' : ''}}"
+      wx:for="{{animalList}}"
+      wx:key="id"
+    >
+      <image 
+        class="animal-image" 
+        src="{{item.img}}" 
+        mode="aspectFit"
+        wx:if="{{item.img}}"
+      />
+      <view class="animal-emoji" wx:else>{{animalEmojis[item.name]}}</view>
+      <view class="animal-name">{{item.name}}</view>
+    </view>
+  </view>
+
+  <view class="feedback-area">
+    <text class="feedback-text {{feedbackType}}">{{feedbackText}}</text>
+  </view>
+
+  <view class="game-hint">
+    <text class="hint-text">🥁 图片变大就喊出它的名字！</text>
+  </view>
+
+  <view class="recognizing" wx:if="{{isRecognizing}}">
+    <view class="spinner">⚙️</view>
+    <text>语音识别中...</text>
+  </view>
+</view>
