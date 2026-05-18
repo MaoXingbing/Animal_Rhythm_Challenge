@@ -1,0 +1,17 @@
+{
+  "deviceOrientation": "portrait",
+  "showStatusBar": true,
+  "networkTimeout": {
+    "request": 60000,
+    "connectSocket": 60000,
+    "uploadFile": 60000,
+    "downloadFile": 60000
+  },
+  "pages": [
+    "pages/index/index",
+    "pages/demo/demo",
+    "pages/game/game",
+    "pages/result/result",
+    "pages/rank/rank"
+  ]
+}
