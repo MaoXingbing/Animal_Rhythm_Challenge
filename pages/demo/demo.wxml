@@ -1,0 +1,27 @@
+<view class="demo-container">
+  <view class="title">🎤 录音测试Demo</view>
+  
+  <view class="status-box">
+    <text class="label">状态：</text>
+    <text class="status-text {{status === 'recording' ? 'recording' : ''}}">{{statusText}}</text>
+  </view>
+
+  <button 
+    class="record-btn {{isRecording ? 'recording' : ''}}"
+    bindtouchstart="startRecord"
+    bindtouchend="stopRecord"
+  >
+    <text class="mic-icon">{{isRecording ? '🔴' : '🎤'}}</text>
+    <text>{{isRecording ? '松开结束' : '按住说话'}}</text>
+  </button>
+
+  <view class="result-box">
+    <view class="result-title">📝 识别结果</view>
+    <view class="result-text">{{resultText}}</view>
+  </view>
+
+  <view class="log-box">
+    <view class="log-title">🔧 调试日志</view>
+    <view class="log-item" wx:for="{{logs}}" wx:key="index">{{item}}</view>
+  </view>
+</view>
