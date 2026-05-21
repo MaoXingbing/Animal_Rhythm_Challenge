@@ -1,17 +1,17 @@
 {
   "deviceOrientation": "portrait",
-  "showStatusBar": true,
+  "showStatusBar": false,
   "networkTimeout": {
-    "request": 60000,
-    "connectSocket": 60000,
-    "uploadFile": 60000,
-    "downloadFile": 60000
+    "request": 10000,
+    "connectSocket": 10000,
+    "uploadFile": 10000,
+    "downloadFile": 10000
   },
-  "pages": [
-    "pages/index/index",
-    "pages/demo/demo",
-    "pages/game/game",
-    "pages/result/result",
-    "pages/rank/rank"
-  ]
+  "debug": true,
+  "game": {
+    "audio": {
+      "mixAudio": true
+    }
+  },
+  "sitemapLocation": "sitemap.json"
 }
