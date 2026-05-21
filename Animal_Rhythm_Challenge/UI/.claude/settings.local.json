@@ -1,0 +1,22 @@
+{
+  "permissions": {
+    "allow": [
+      "Read(//cygdrive/d/Program Files \\(x86\\)/动物节奏大挑战/**)",
+      "Bash(ls -la \"D:\\\\\\\\Program Files \\(x86\\)\\\\\\\\动物节奏大挑战\\\\\\\\test\\\\\\\\\")",
+      "Bash(npm install *)",
+      "Bash(npm run *)",
+      "Bash(mkdir -p src/pages/game src/pages/result src/pages/index)",
+      "Bash(mv App.vue main.js manifest.json pages.json src/)",
+      "Bash(mv pages/game/game.vue src/pages/game/)",
+      "Bash(mv pages/result/result.vue src/pages/result/)",
+      "Bash(mv pages/index/index.vue src/pages/index/)",
+      "Bash(npx uni *)",
+      "Bash(npm --version)",
+      "Bash(npx vite *)",
+      "Bash(curl -s http://localhost:3000)",
+      "Bash(curl -s http://localhost:3000/src/main.js)",
+      "Bash(curl -s http://localhost:3000/src/pages/GamePage.vue)",
+      "Bash(curl -s http://localhost:3000/src/pages/ResultPage.vue)"
+    ]
+  }
+}

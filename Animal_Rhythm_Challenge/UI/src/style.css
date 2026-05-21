@@ -1,0 +1,155 @@
+/* ===== 设计系统 ===== */
+:root {
+  /* 背景 */
+  --bg-start: #F8F4EE;
+  --bg-end: #FBF9F6;
+
+  /* 文字 */
+  --text-primary: #3A312B;
+  --text-secondary: #9B9088;
+  --text-light: #D7D1CB;
+
+  /* 卡片 */
+  --card-bg: rgba(255, 255, 255, 0.85);
+  --card-radius: 32px;
+  --card-shadow: 0 8px 24px rgba(217, 207, 194, 0.08);
+  --card-border: 1px solid rgba(255, 255, 255, 0.7);
+
+  /* 主按钮 - 黄色 */
+  --btn-yellow-start: #FFD84E;
+  --btn-yellow-end: #F6C11A;
+  --btn-yellow-text: #5A4300;
+
+  /* 绿色 */
+  --green: #45D36B;
+  --green-light: #73E66F;
+  --green-glow: #A8FF8C;
+
+  /* 紫色 */
+  --purple-start: #B16BFF;
+  --purple-end: #8B5BFF;
+
+  /* 红色 */
+  --red-start: #FF6A6A;
+  --red-end: #FF4B4B;
+
+  /* 间距 */
+  --safe-gap: 32px;
+  --card-gap: 20px;
+}
+
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;900&display=swap');
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+  width: 100%;
+  min-height: 100vh;
+  overflow-x: hidden;
+  font-family: 'Noto Sans SC', -apple-system, 'PingFang SC', 'HarmonyOS Sans', sans-serif;
+  background: linear-gradient(175deg, var(--bg-start), var(--bg-end));
+  color: var(--text-primary);
+  -webkit-font-smoothing: antialiased;
+}
+
+#app {
+  width: 100%;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+}
+
+/* 页面容器 */
+.page-container {
+  width: 100%;
+  max-width: 480px;
+  min-height: 100vh;
+  padding: var(--safe-gap);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  margin: 0 auto;
+}
+
+/* 通用卡片 */
+.card {
+  background: var(--card-bg);
+  border-radius: var(--card-radius);
+  box-shadow: var(--card-shadow);
+  border: var(--card-border);
+  backdrop-filter: blur(10px);
+}
+
+/* 通用按钮 */
+.btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  cursor: pointer;
+  font-family: inherit;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  user-select: none;
+}
+.btn:active {
+  transform: scale(0.96);
+}
+
+/* 黄色主按钮 */
+.btn-yellow {
+  background: linear-gradient(135deg, var(--btn-yellow-start), var(--btn-yellow-end));
+  color: var(--btn-yellow-text);
+  font-weight: 700;
+  border-radius: 30px;
+  box-shadow: 0 6px 20px rgba(246, 193, 26, 0.3);
+}
+
+/* 白色按钮 */
+.btn-white {
+  background: #FFFFFF;
+  color: #3D342D;
+  font-weight: 600;
+  border-radius: 30px;
+  box-shadow: 0 4px 12px rgba(217, 207, 194, 0.15);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+}
+
+/* 圆形按钮 */
+.btn-circle {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.9);
+  box-shadow: 0 4px 12px rgba(217, 207, 194, 0.15),
+              inset 0 1px 2px rgba(255, 255, 255, 0.8);
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+.btn-circle:active {
+  transform: scale(0.92);
+}
+
+/* 页面过渡 */
+.page-enter-active, .page-leave-active {
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+.page-enter-from { opacity: 0; transform: translateX(30px); }
+.page-leave-to { opacity: 0; transform: translateX(-30px); }
+
+/* 工具类 */
+.text-gradient-yellow {
+  background: linear-gradient(135deg, #FF8C00, #FFB800);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
