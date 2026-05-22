@@ -1,5 +1,10 @@
 <template>
   <div class="page-container result-page">
+    <!-- 背景星星装饰 -->
+    <div class="bg-decor">
+      <div v-for="i in 20" :key="i" class="star" :style="getStarStyle(i)"></div>
+    </div>
+
     <!-- ===== 1. 顶部标题区 ===== -->
     <div class="result-header">
       <button class="btn-circle home-btn" @click="goHome">
@@ -18,8 +23,8 @@
           </svg>
         </div>
         <div class="title-center">
-          <div class="result-title">挑战失败</div>
-          <div class="result-subtitle">答对数量不足 6 个，挑战结束</div>
+          <div class="result-title" :class="{ passed: isPassed }">{{ resultTitle }}</div>
+          <div class="result-subtitle">{{ resultSubtitle }}</div>
         </div>
         <div class="title-decoration right-deco">
           <svg viewBox="0 0 60 20" width="60" height="20">
@@ -30,7 +35,7 @@
         </div>
       </div>
 
-      <button class="btn-circle share-btn">
+      <button class="btn-circle share-btn" @click="handleShare">
         <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#3A312B" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
           <circle cx="18" cy="5" r="3"/>
           <circle cx="6" cy="12" r="3"/>
@@ -45,26 +50,26 @@
     <div class="score-card card">
       <div class="score-col">
         <div class="score-col-label">本关得分</div>
-        <div class="score-col-value fail-value">1280</div>
-        <div class="score-col-footnote">历史最高：3820</div>
+        <div class="score-col-value" :class="isPassed ? 'passed-value' : 'fail-value'">{{ currentScore }}</div>
+        <div class="score-col-footnote">历史最高：{{ bestScore }}</div>
       </div>
       <div class="score-col-divider"></div>
       <div class="score-col">
         <div class="score-col-label">答对数量</div>
-        <div class="score-col-value fail-value">4 <span class="slash-gray">/ 8</span></div>
+        <div class="score-col-value" :class="isPassed ? 'passed-value' : 'fail-value'">{{ correctCount }} <span class="slash-gray">/ {{ totalRounds }}</span></div>
         <div class="score-col-footnote">&nbsp;</div>
       </div>
       <div class="score-col-divider"></div>
       <div class="score-col">
         <div class="score-col-label">最高连击</div>
-        <div class="score-col-value dark-value">3</div>
-        <div class="score-col-footnote">历史最高：12</div>
+        <div class="score-col-value dark-value">{{ maxCombo }}</div>
+        <div class="score-col-footnote">历史最高：{{ maxLevel }}</div>
       </div>
       <div class="score-col-divider"></div>
       <div class="score-col">
         <div class="score-col-label">累计总分</div>
-        <div class="score-col-value purple-grad">25680</div>
-        <div class="score-col-footnote">历史最高：56890</div>
+        <div class="score-col-value purple-grad">{{ totalScore }}</div>
+        <div class="score-col-footnote">历史最高：{{ bestScore }}</div>
       </div>
     </div>
 
@@ -74,36 +79,17 @@
         <svg viewBox="0 0 24 24" width="22" height="22" fill="#FFB800">
           <polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26"/>
         </svg>
-        <span class="hint-text">再答对 <span class="hint-highlight">2</span> 个即可通关本关</span>
+        <span class="hint-text" v-html="hintText"></span>
       </div>
       <div class="hint-progress">
-        <div class="hint-dot done">
-          <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
-            <polyline points="20 6 9 17 4 12"/>
-          </svg>
-        </div>
-        <div class="hint-line done"></div>
-        <div class="hint-dot done">
-          <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
-            <polyline points="20 6 9 17 4 12"/>
-          </svg>
-        </div>
-        <div class="hint-line done"></div>
-        <div class="hint-dot done">
-          <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
-            <polyline points="20 6 9 17 4 12"/>
-          </svg>
-        </div>
-        <div class="hint-line done"></div>
-        <div class="hint-dot done">
-          <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
-            <polyline points="20 6 9 17 4 12"/>
-          </svg>
-        </div>
-        <div class="hint-line"></div>
-        <div class="hint-dot"></div>
-        <div class="hint-line"></div>
-        <div class="hint-dot"></div>
+        <template v-for="i in passThreshold" :key="i">
+          <div class="hint-dot" :class="{ done: i <= correctCount }">
+            <svg v-if="i <= correctCount" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="20 6 9 17 4 12"/>
+            </svg>
+          </div>
+          <div v-if="i < passThreshold" class="hint-line" :class="{ done: i < correctCount }"></div>
+        </template>
       </div>
     </div>
 
@@ -140,7 +126,6 @@
               <line x1="6" y1="6" x2="18" y2="18"/>
             </svg>
           </div>
-          <div class="result-animal-name">{{ animal.name }}</div>
         </div>
       </div>
     </div>
@@ -163,7 +148,7 @@
         </div>
         <div class="ad-card-subtitle">观看广告解锁详细解析</div>
         <div class="ad-card-btn-wrap">
-          <button class="ad-btn ad-btn-red">
+          <button class="ad-btn ad-btn-red" @click="showErrorAnalysis">
             <svg viewBox="0 0 24 24" width="18" height="18" fill="white">
               <polygon points="8,5 19,12 8,19"/>
             </svg>
@@ -184,13 +169,73 @@
         </div>
         <div class="ad-card-subtitle">观看广告查看好友排名</div>
         <div class="ad-card-btn-wrap">
-          <button class="ad-btn ad-btn-purple">
+          <button class="ad-btn ad-btn-purple" @click="showRanking">
             <svg viewBox="0 0 24 24" width="18" height="18" fill="white">
               <polygon points="8,5 19,12 8,19"/>
             </svg>
             观看广告
           </button>
           <div class="ad-free-tag">免费</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 错误解析弹窗 -->
+    <div v-if="showErrorModal" class="modal-overlay" @click="closeModals">
+      <div class="modal-content error-modal" @click.stop>
+        <button class="modal-close" @click="closeModals">×</button>
+        <div class="modal-title">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="#FF4B4B">
+            <circle cx="12" cy="12" r="10"/>
+            <circle cx="12" cy="12" r="3" fill="#FF4B4B"/>
+            <line x1="12" y1="2" x2="12" y2="6" stroke="#FF4B4B" stroke-width="2"/>
+            <line x1="12" y1="18" x2="12" y2="22" stroke="#FF4B4B" stroke-width="2"/>
+            <line x1="2" y1="12" x2="6" y2="12" stroke="#FF4B4B" stroke-width="2"/>
+            <line x1="18" y1="12" x2="22" y2="12" stroke="#FF4B4B" stroke-width="2"/>
+          </svg>
+          错误解析
+        </div>
+        <div class="error-list">
+          <div v-for="(animal, index) in resultAnimals" :key="index" class="error-item" :class="{ correct: animal.status === 'correct', wrong: animal.status === 'wrong' }">
+            <div class="error-emoji">{{ animal.emoji }}</div>
+            <div class="error-info">
+              <div class="error-name">{{ animal.name }}</div>
+              <div v-if="animal.status === 'wrong'" class="error-tip">💡 提示：可以尝试说 "{{ animal.name }}" 的其他称呼</div>
+            </div>
+            <div class="error-status">
+              <svg v-if="animal.status === 'correct'" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#45D36B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="20 6 9 17 4 12"/>
+              </svg>
+              <svg v-else viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#FF4B4B" stroke-width="3" stroke-linecap="round">
+                <line x1="18" y1="6" x2="6" y2="18"/>
+                <line x1="6" y1="6" x2="18" y2="18"/>
+              </svg>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 排名弹窗 -->
+    <div v-if="showRankModal" class="modal-overlay" @click="closeModals">
+      <div class="modal-content rank-modal" @click.stop>
+        <button class="modal-close" @click="closeModals">×</button>
+        <div class="modal-title">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="#FFB800">
+            <polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26"/>
+          </svg>
+          排行榜
+        </div>
+        <div class="rank-list">
+          <div v-for="(item, index) in rankList" :key="index" class="rank-item" :class="{ 'current-player': item.isCurrent }">
+            <div class="rank-num" :class="getRankClass(index)">{{ index + 1 }}</div>
+            <div class="rank-avatar">{{ item.avatar }}</div>
+            <div class="rank-info">
+              <div class="rank-name">{{ item.name }}</div>
+              <div class="rank-score">{{ item.score }} 分</div>
+            </div>
+            <div class="rank-level">关卡 {{ item.level }}</div>
+          </div>
         </div>
       </div>
     </div>
@@ -204,28 +249,167 @@
 </template>
 
 <script setup>
+import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 
 const router = useRouter()
 
-const resultAnimals = [
-  { emoji: '🐱', name: '小猫', status: 'correct' },
-  { emoji: '🐶', name: '小狗', status: 'correct' },
-  { emoji: '🐰', name: '小兔', status: 'wrong' },
-  { emoji: '🐤', name: '小鸡', status: 'correct' },
-  { emoji: '🐼', name: '熊猫', status: 'correct' },
-  { emoji: '🦌', name: '小鹿', status: 'wrong' },
-  { emoji: '🦊', name: '狐狸', status: 'wrong' },
-  { emoji: '🦔', name: '刺猬', status: 'correct' },
-]
+// 游戏结果数据
+const currentLevel = ref(1)
+const currentScore = ref(0)
+const totalScore = ref(0)
+const correctCount = ref(0)
+const maxCombo = ref(0)
+const totalRounds = ref(8)
+const passThreshold = ref(6)
+const resultAnimals = ref([])
+const bestScore = ref(0)
+const maxLevel = ref(1)
+
+// 弹窗状态
+const showErrorModal = ref(false)
+const showRankModal = ref(false)
+const isAdWatching = ref(false)
+
+// 计算是否通关
+const isPassed = computed(() => correctCount.value >= passThreshold.value)
+
+// 剩余需要答对的数量
+const remainingCorrect = computed(() => {
+  return Math.max(0, passThreshold.value - correctCount.value)
+})
+
+// 结果标题和副标题
+const resultTitle = computed(() => isPassed.value ? '挑战成功' : '挑战失败')
+const resultSubtitle = computed(() => {
+  if (isPassed.value) {
+    return `恭喜通关第 ${currentLevel.value} 关`
+  }
+  return `答对数量不足 ${passThreshold.value} 个，挑战结束`
+})
+
+// 获取星星样式
+function getStarStyle(index) {
+  return {
+    left: Math.random() * 100 + '%',
+    top: Math.random() * 100 + '%',
+    animationDelay: Math.random() * 3 + 's',
+    opacity: 0.1 + Math.random() * 0.3
+  }
+}
+
+function getRankClass(index) {
+  if (index === 0) return 'gold'
+  if (index === 1) return 'silver'
+  if (index === 2) return 'bronze'
+  return ''
+}
+
+// 分享功能（预留）
+function handleShare() {
+  alert('分享功能开发中...')
+}
+
+// 查看错误解析
+function showErrorAnalysis() {
+  showErrorModal.value = true
+}
+
+// 查看排名
+function showRanking() {
+  showRankModal.value = true
+}
+
+// 关闭弹窗
+function closeModals() {
+  showErrorModal.value = false
+  showRankModal.value = false
+}
+
+// 获取错误的动物列表
+const wrongAnimals = computed(() => {
+  return resultAnimals.value.filter(animal => animal.status === 'wrong')
+})
+
+// 模拟排名数据
+const rankList = computed(() => {
+  const currentRank = {
+    avatar: '🎮',
+    name: '我',
+    score: totalScore.value,
+    level: currentLevel.value,
+    isCurrent: true
+  }
+  
+  const mockRanks = [
+    { avatar: '🥇', name: '小明', score: 56890, level: 15 },
+    { avatar: '🥈', name: '小红', score: 42350, level: 12 },
+    { avatar: '🥉', name: '小华', score: 38720, level: 11 },
+    { avatar: '4', name: '玩家4', score: 29650, level: 9 },
+    { avatar: '5', name: '玩家5', score: 25680, level: 8 },
+  ]
+  
+  // 将当前玩家插入到合适的位置
+  const allRanks = [...mockRanks, currentRank].sort((a, b) => b.score - a.score)
+  return allRanks
+})
 
 function goHome() {
   router.push('/')
 }
 
 function goGame() {
-  router.push('/')
+  // 重新开始游戏，跳转到游戏页面
+  router.push('/game')
 }
+
+// 加载游戏数据
+function loadGameData() {
+  try {
+    const data = localStorage.getItem('gameResult')
+    if (data) {
+      const parsed = JSON.parse(data)
+      currentLevel.value = parsed.currentLevel || 1
+      currentScore.value = parsed.currentScore || 0
+      totalScore.value = parsed.totalScore || 0
+      correctCount.value = parsed.correctCount || 0
+      maxCombo.value = parsed.maxCombo || 0
+      totalRounds.value = parsed.totalRounds || 8
+      passThreshold.value = parsed.passThreshold || 6
+      resultAnimals.value = parsed.resultAnimals || []
+      // 清除临时数据
+      localStorage.removeItem('gameResult')
+    }
+    
+    // 加载历史数据
+    const historyData = localStorage.getItem('gameData')
+    if (historyData) {
+      const parsed = JSON.parse(historyData)
+      bestScore.value = parsed.bestScore || 0
+      maxLevel.value = parsed.maxLevel || 1
+    }
+  } catch (e) {
+    console.error('加载数据失败:', e)
+  }
+}
+
+// 生成提示文本
+const hintText = computed(() => {
+  if (isPassed.value) {
+    return '已通关，继续挑战下一关！'
+  }
+  return `再答对 <span class="hint-highlight">${remainingCorrect.value}</span> 个即可通关本关`
+})
+
+onMounted(() => {
+  loadGameData()
+  // 如果没有数据，返回首页
+  if (resultAnimals.value.length === 0) {
+    setTimeout(() => {
+      router.push('/')
+    }, 100)
+  }
+})
 </script>
 
 <style scoped>
@@ -233,6 +417,29 @@ function goGame() {
 .result-page {
   padding-top: 24px;
   gap: 16px;
+  position: relative;
+  overflow: hidden;
+}
+
+/* 背景装饰 */
+.bg-decor {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.star {
+  position: absolute;
+  width: 3px;
+  height: 3px;
+  background: white;
+  border-radius: 50%;
+  animation: twinkle 3s ease-in-out infinite;
+}
+
+@keyframes twinkle {
+  0%, 100% { opacity: 0.3; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.5); }
 }
 
 /* ===== 1. 顶部标题区 ===== */
@@ -259,6 +466,12 @@ function goGame() {
   font-weight: 900;
   color: var(--text-primary);
   line-height: 1.2;
+}
+.result-title.passed {
+  background: linear-gradient(135deg, #45D36B, #29D7B8);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
 }
 .result-subtitle {
   font-size: 11px;
@@ -311,6 +524,12 @@ function goGame() {
 
 .fail-value {
   color: #FF4B4B;
+}
+.passed-value {
+  background: linear-gradient(135deg, #45D36B, #29D7B8);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
 }
 
 .slash-gray {
@@ -590,5 +809,241 @@ function goGame() {
 }
 .bottom-btn:active {
   transform: scale(0.97);
+}
+
+/* ===== 弹窗样式 ===== */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+  animation: fadeIn 0.3s ease;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.modal-content {
+  width: 85%;
+  max-width: 600px;
+  background: white;
+  border-radius: 36px;
+  padding: 32px;
+  position: relative;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+  animation: slideUp 0.3s ease;
+}
+
+@keyframes slideUp {
+  from { transform: translateY(30px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+.modal-close {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(0, 0, 0, 0.05);
+  font-size: 28px;
+  color: var(--text-secondary);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.2s ease;
+}
+
+.modal-close:hover {
+  background: rgba(0, 0, 0, 0.1);
+}
+
+.modal-title {
+  font-size: 24px;
+  font-weight: 800;
+  color: var(--text-primary);
+  text-align: center;
+  margin-bottom: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+/* 错误解析弹窗 */
+.error-modal {
+  max-width: 500px;
+}
+
+.error-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-height: 400px;
+  overflow-y: auto;
+}
+
+.error-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  background: rgba(255, 74, 74, 0.05);
+  border-radius: 16px;
+  border: 1px solid rgba(255, 74, 74, 0.1);
+}
+
+.error-emoji {
+  font-size: 36px;
+  flex-shrink: 0;
+}
+
+.error-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.error-name {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.error-tip {
+  font-size: 11px;
+  color: var(--text-secondary);
+  line-height: 1.4;
+}
+
+.error-status {
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.no-errors {
+  text-align: center;
+  padding: 40px 20px;
+}
+
+.no-errors-icon {
+  font-size: 64px;
+  margin-bottom: 16px;
+  animation: bounce 2s ease-in-out infinite;
+}
+
+@keyframes bounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+
+.no-errors-text {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--green);
+}
+
+/* 排名弹窗 */
+.rank-modal {
+  max-width: 500px;
+}
+
+.rank-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-height: 400px;
+  overflow-y: auto;
+}
+
+.rank-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  background: rgba(248, 244, 238, 0.5);
+  border-radius: 20px;
+  transition: all 0.2s ease;
+}
+
+.rank-item.current-player {
+  background: rgba(255, 216, 78, 0.15);
+  border: 2px solid rgba(255, 216, 78, 0.3);
+  box-shadow: 0 4px 12px rgba(255, 216, 78, 0.1);
+}
+
+.rank-num {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #E8E4DE;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-secondary);
+  flex-shrink: 0;
+}
+
+.rank-num.gold {
+  background: linear-gradient(135deg, #FFD700, #FFA500);
+  color: white;
+  box-shadow: 0 2px 8px rgba(255, 215, 0, 0.3);
+}
+
+.rank-num.silver {
+  background: linear-gradient(135deg, #C0C0C0, #A8A8A8);
+  color: white;
+  box-shadow: 0 2px 8px rgba(192, 192, 192, 0.3);
+}
+
+.rank-num.bronze {
+  background: linear-gradient(135deg, #CD7F32, #B87333);
+  color: white;
+  box-shadow: 0 2px 8px rgba(205, 127, 50, 0.3);
+}
+
+.rank-avatar {
+  font-size: 32px;
+  flex-shrink: 0;
+}
+
+.rank-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.rank-name {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.rank-score {
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+
+.rank-level {
+  font-size: 13px;
+  font-weight: 600;
+  color: #FF9800;
+  flex-shrink: 0;
 }
 </style>
