@@ -24,7 +24,6 @@
         </div>
         <div class="title-center">
           <div class="result-title" :class="{ passed: isPassed }">{{ resultTitle }}</div>
-          <div class="result-subtitle">{{ resultSubtitle }}</div>
         </div>
         <div class="title-decoration right-deco">
           <svg viewBox="0 0 60 20" width="60" height="20">
@@ -82,14 +81,20 @@
         <span class="hint-text" v-html="hintText"></span>
       </div>
       <div class="hint-progress">
-        <template v-for="i in passThreshold" :key="i">
-          <div class="hint-dot" :class="{ done: i <= correctCount }">
-            <svg v-if="i <= correctCount" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
-              <polyline points="20 6 9 17 4 12"/>
-            </svg>
-          </div>
-          <div v-if="i < passThreshold" class="hint-line" :class="{ done: i < correctCount }"></div>
-        </template>
+        <div
+          v-for="(animal, index) in resultAnimals"
+          :key="index"
+          class="hint-dot"
+          :class="{ correct: animal.status === 'correct', wrong: animal.status === 'wrong' }"
+        >
+          <svg v-if="animal.status === 'correct'" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="20 6 9 17 4 12"/>
+          </svg>
+          <svg v-else-if="animal.status === 'wrong'" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="white" stroke-width="3" stroke-linecap="round">
+            <line x1="18" y1="6" x2="6" y2="18"/>
+            <line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </div>
       </div>
     </div>
 
@@ -240,6 +245,18 @@
       </div>
     </div>
 
+    <!-- 广告倒计时弹窗 -->
+    <div v-if="showAdModal" class="modal-overlay ad-overlay">
+      <div class="modal-content ad-modal" @click.stop>
+        <div class="ad-countdown-wrap">
+          <div class="ad-countdown-circle">
+            <div class="ad-countdown-number">{{ adCountdown }}</div>
+          </div>
+          <div class="ad-countdown-text">广告即将开始</div>
+        </div>
+      </div>
+    </div>
+
     <!-- ===== 6. 底部操作按钮 ===== -->
     <div class="bottom-actions">
       <button class="bottom-btn btn-white" @click="goHome">返回首页</button>
@@ -270,6 +287,11 @@ const maxLevel = ref(1)
 const showErrorModal = ref(false)
 const showRankModal = ref(false)
 const isAdWatching = ref(false)
+
+// 广告倒计时
+const showAdModal = ref(false)
+const adCountdown = ref(3)
+const adTarget = ref('') // 'error' 或 'rank'
 
 // 计算是否通关
 const isPassed = computed(() => correctCount.value >= passThreshold.value)
@@ -312,12 +334,82 @@ function handleShare() {
 
 // 查看错误解析
 function showErrorAnalysis() {
-  showErrorModal.value = true
+  // 显示广告倒计时
+  startAdCountdown('error')
 }
 
 // 查看排名
 function showRanking() {
-  showRankModal.value = true
+  // 显示广告倒计时
+  startAdCountdown('rank')
+}
+
+// ===== 广告接口 - 开放给外部使用 =====
+// 判断是否有真实广告
+function checkHasRealAd(target) {
+  // 检查广告配置文件，判断是否有真实广告
+  // 当前默认返回 false（没有真实广告）
+  // 当您添加真实广告后，修改 ad-manager.js 中的配置即可
+  return false
+}
+
+// 广告倒计时开始
+function startAdCountdown(target) {
+  // 检查是否有真实广告
+  if (checkHasRealAd(target)) {
+    // 有真实广告，直接播放
+    playRealAd(target)
+  } else {
+    // 没有真实广告，显示3-2-1倒计时模拟
+    adTarget.value = target
+    adCountdown.value = 3
+    showAdModal.value = true
+    
+    // 3-2-1 倒计时
+    const countdownTimer = setInterval(() => {
+      adCountdown.value--
+      if (adCountdown.value <= 0) {
+        clearInterval(countdownTimer)
+        // 广告倒计时结束，调用广告完成回调
+        onAdComplete(target)
+      }
+    }, 1000)
+  }
+}
+
+// 播放真实广告（预留接口）
+function playRealAd(target) {
+  // 这里调用真实的广告SDK
+  // 例如：adManager.playAd(target, { onComplete, onSkip, onError })
+  console.log(`播放真实广告: ${target}`)
+  
+  // 模拟真实广告播放（实际项目中替换为真实SDK调用）
+  setTimeout(() => {
+    onAdComplete(target)
+  }, 3000) // 模拟3秒广告
+}
+
+// 广告完成回调 - 这里可以替换为真实的广告SDK回调
+function onAdComplete(target) {
+  showAdModal.value = false
+  // 根据目标打开对应的弹窗
+  if (target === 'error') {
+    showErrorModal.value = true
+  } else if (target === 'rank') {
+    showRankModal.value = true
+  }
+}
+
+// 跳过广告（预留接口）
+function skipAd() {
+  showAdModal.value = false
+}
+
+// 广告错误处理（预留接口）
+function onAdError(error) {
+  console.error('广告播放失败:', error)
+  showAdModal.value = false
+  // 广告失败后的处理，可以选择直接打开内容或显示错误提示
 }
 
 // 关闭弹窗
@@ -462,7 +554,7 @@ onMounted(() => {
   text-align: center;
 }
 .result-title {
-  font-size: 32px;
+  font-size: 24px;
   font-weight: 900;
   color: var(--text-primary);
   line-height: 1.2;
@@ -474,10 +566,13 @@ onMounted(() => {
   background-clip: text;
 }
 .result-subtitle {
-  font-size: 11px;
+  font-size: 14px;
   color: var(--text-secondary);
   font-weight: 500;
   white-space: nowrap;
+  background: none;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: inherit;
 }
 
 .title-decoration {
@@ -586,12 +681,12 @@ onMounted(() => {
 .hint-progress {
   display: flex;
   align-items: center;
-  gap: 0;
+  gap: 6px;
 }
 
 .hint-dot {
-  width: 22px;
-  height: 22px;
+  width: 20px;
+  height: 20px;
   border-radius: 50%;
   background: #E8E4DE;
   display: flex;
@@ -599,17 +694,11 @@ onMounted(() => {
   justify-content: center;
   flex-shrink: 0;
 }
-.hint-dot.done {
+.hint-dot.correct {
   background: var(--green);
 }
-
-.hint-line {
-  width: 16px;
-  height: 2px;
-  background: #E8E4DE;
-}
-.hint-line.done {
-  background: var(--green);
+.hint-dot.wrong {
+  background: #FF4B4B;
 }
 
 /* ===== 4. 答题结果区域 ===== */
@@ -788,6 +877,91 @@ onMounted(() => {
   padding: 1px 6px;
   border-radius: 8px;
   line-height: 1.4;
+}
+
+/* ===== 广告倒计时弹窗 ===== */
+.ad-overlay {
+  background: rgba(0, 0, 0, 0.8);
+}
+
+.ad-modal {
+  width: 200px;
+  height: 200px;
+  border-radius: 24px;
+  background: linear-gradient(135deg, #FF6B9D, #B16BFF);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: ad-modal-appear 0.3s ease-out;
+}
+
+@keyframes ad-modal-appear {
+  from {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.ad-countdown-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+
+.ad-countdown-circle {
+  width: 100px;
+  height: 100px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.2);
+  backdrop-filter: blur(10px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: circle-pulse 1s ease-in-out infinite;
+}
+
+@keyframes circle-pulse {
+  0%, 100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.4);
+  }
+  50% {
+    transform: scale(1.05);
+    box-shadow: 0 0 0 15px rgba(255, 255, 255, 0);
+  }
+}
+
+.ad-countdown-number {
+  font-size: 48px;
+  font-weight: 900;
+  color: white;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+  animation: number-pop 1s ease-out;
+}
+
+@keyframes number-pop {
+  0% {
+    transform: scale(1.5);
+    opacity: 0;
+  }
+  50% {
+    transform: scale(1.2);
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.ad-countdown-text {
+  font-size: 14px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.9);
 }
 
 /* ===== 6. 底部操作按钮 ===== */

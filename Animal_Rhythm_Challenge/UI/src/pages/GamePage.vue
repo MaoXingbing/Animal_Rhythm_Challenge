@@ -20,15 +20,17 @@
             </svg>
           </div>
           
-          <!-- 管道和圆圈 -->
+          <!-- 圆圈进度条 -->
           <div class="progress-pipe">
-            <template v-for="(result, index) in animalResults" :key="index">
-              <div class="pipe-segment" :class="{ completed: index < completedRounds }"></div>
-              <div class="progress-node" :class="{ correct: result === 'correct', wrong: result === 'wrong', active: index === activeIndex && gameState === 'playing' }">
-                <div v-if="result === 'correct'" class="node-icon correct-icon">✓</div>
-                <div v-else-if="result === 'wrong'" class="node-icon wrong-icon">✗</div>
-              </div>
-            </template>
+            <div
+              v-for="(result, index) in animalResults"
+              :key="index"
+              class="progress-node"
+              :class="{ correct: result === 'correct', wrong: result === 'wrong', active: index === activeIndex && gameState === 'playing' }"
+            >
+              <div v-if="result === 'correct'" class="node-icon correct-icon">✓</div>
+              <div v-else-if="result === 'wrong'" class="node-icon wrong-icon">✗</div>
+            </div>
           </div>
           
           <!-- 终点 -->
@@ -44,6 +46,7 @@
         <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="#3A312B" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
           <path d="M11 5L6 9H2v6h4l5 4V5z"/>
           <path d="M19.07 4.93a10 10 0 010 14.14M15.54 8.46a5 5 0 010 7.07"/>
+          <line v-if="!audioEnabled" x1="1" y1="1" x2="23" y2="23"/>
         </svg>
       </button>
     </div>
@@ -131,7 +134,7 @@
               </div>
             </button>
           </div>
-          <div class="mic-hint">{{ micHintText }}</div>
+          <div class="mic-hint" :class="{ remind: shouldRemind }">{{ micHintText }}</div>
         </div>
 
         <!-- 右：倒计时 -->
@@ -216,31 +219,34 @@
       </div>
     </div>
 
-    <!-- ===== 5. 最底部关卡区域 ===== -->
-    <div class="bottom-level">
-      <div class="level-left card">
-        <svg viewBox="0 0 24 24" width="20" height="20" fill="#FFB800">
-          <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
-        </svg>
-        <span class="level-score">{{ totalScore }}</span>
-      </div>
-      <div class="level-center">
-        <div class="level-label">当前关卡</div>
-        <div class="level-number">关卡 {{ currentLevel }}</div>
-        <div class="level-dots">
-          <div v-for="i in 5" :key="i" class="mini-dot" :class="{ done: i <= currentLevel, flag: i === 5 }">
-            <svg v-if="i === 5" viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="#9B9088" stroke-width="3" stroke-linecap="round">
-              <path d="M3 21V4h8l-1.5 4L11 12H3"/>
-            </svg>
-          </div>
-          <div v-for="i in 4" :key="'line-' + i" class="mini-line" :class="{ fill: i < currentLevel }"></div>
+    <!-- 暂停弹窗 -->
+    <div v-if="showPauseModal" class="modal-overlay pause-overlay">
+      <div class="modal-content pause-modal">
+        <div class="pause-icon">
+          <svg viewBox="0 0 24 24" width="48" height="48" fill="#3A312B">
+            <rect x="6" y="4" width="4" height="16" rx="1" fill="#3A312B"/>
+            <rect x="14" y="4" width="4" height="16" rx="1" fill="#3A312B"/>
+          </svg>
         </div>
-      </div>
-      <div class="level-right card">
-        <svg viewBox="0 0 24 24" width="20" height="20" fill="#FFB800">
-          <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
-        </svg>
-        <span class="level-score">{{ maxLevel }}</span>
+        <div class="pause-title">游戏暂停</div>
+        <div class="pause-subtitle">当前关卡：第 {{ currentLevel }} 关</div>
+        
+        <div class="pause-actions">
+          <button class="pause-btn-option btn-resume" @click="resumeGame">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="white">
+              <polygon points="5,3 19,12 5,21"/>
+            </svg>
+            继续游戏
+          </button>
+          <button class="pause-btn-option btn-exit" @click="exitGame">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="white">
+              <path d="M9 18V5l12-2v13"/>
+              <circle cx="6" cy="18" r="3" fill="currentColor"/>
+              <circle cx="18" cy="16" r="3" fill="currentColor"/>
+            </svg>
+            退出游戏
+          </button>
+        </div>
       </div>
     </div>
   </div>
@@ -252,10 +258,12 @@ const router = useRouter();
 
 // 音频对象
 let bgmAudio = null;
+const audioEnabled = ref(true);
 // 持续识别相关
 let continuousRecognitionTimer = null;
 const continuousRecognitionActive = ref(false);
 const roundsStarted = ref(false); // 标记游戏回合是否正式开始
+const showPauseModal = ref(false); // 暂停弹窗显示状态
 
 // 游戏状态
 const gameState = ref('countdown'); // countdown, playing, paused
@@ -316,6 +324,11 @@ const micHintText = computed(() => {
  if (isRecording.value)
  return '正在识别...';
  return '点击按钮 开始识别';
+});
+// 是否需要提醒玩家点击识别
+const shouldRemind = computed(() => {
+ // 游戏正在进行中（图片开始放大）且未开启持续识别
+ return gameState.value === 'playing' && roundsStarted.value && !continuousRecognitionActive.value;
 });
 // 方法
 function shuffle(arr) {
@@ -584,6 +597,11 @@ function endLevel() {
   saveData();
   // 停止持续识别
   stopContinuousRecognition();
+  // 停止背景音乐
+  if (bgmAudio) {
+    bgmAudio.pause();
+    bgmAudio = null;
+  }
   // 跳转到结果页面
   router.push('/result');
 }
@@ -591,17 +609,42 @@ function pauseGame() {
  clearInterval(gameTimer);
  clearInterval(countdownTimer);
  stopContinuousRecognition();
+ // 暂停背景音乐
+ if (bgmAudio) {
+ bgmAudio.pause();
+ }
  gameState.value = 'paused';
- if (confirm('确定要退出当前游戏吗？')) {
- router.push('/');
- }
- else {
+ showPauseModal.value = true;
+}
+
+function resumeGame() {
+ showPauseModal.value = false;
  gameState.value = 'playing';
- startRound();
+ // 恢复背景音乐
+ if (bgmAudio) {
+ bgmAudio.play().catch(err => {
+ console.log('恢复播放失败:', err);
+ });
  }
+ startRound();
+}
+
+function exitGame() {
+ showPauseModal.value = false;
+ router.push('/');
 }
 function toggleAudio() {
- // 音效开关（预留）
+  audioEnabled.value = !audioEnabled.value
+  if (bgmAudio) {
+    if (audioEnabled.value) {
+      bgmAudio.volume = 0.5
+      bgmAudio.play().catch(err => {
+        console.log('播放失败:', err)
+      })
+    } else {
+      bgmAudio.volume = 0
+    }
+  }
 }
 function saveData() {
  try {
@@ -729,19 +772,7 @@ onUnmounted(() => {
   overflow: hidden;
 }
 
-.pipe-segment {
-  width: 12px;
-  height: 8px;
-  background: #E8E4DE;
-  border-radius: 4px;
-  flex-shrink: 0;
-  transition: all 0.3s ease;
-}
 
-.pipe-segment.completed {
-  background: var(--green);
-  box-shadow: 0 0 6px rgba(69, 211, 107, 0.4);
-}
 
 .progress-node {
   width: 24px;
@@ -1167,6 +1198,20 @@ onUnmounted(() => {
   font-size: 11px;
   color: var(--text-secondary);
   font-weight: 500;
+  transition: all 0.3s ease;
+}
+.mic-hint.remind {
+  color: #FF4B4B;
+  font-weight: 700;
+  animation: remind-pulse 0.8s ease-in-out infinite;
+}
+@keyframes remind-pulse {
+  0%, 100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.2);
+  }
 }
 
 /* 右栏 - 倒计时 */
@@ -1383,80 +1428,118 @@ onUnmounted(() => {
   white-space: nowrap;
 }
 
-/* ===== 5. 底部关卡 ===== */
-.bottom-level {
-  display: grid;
-  grid-template-columns: auto 1fr auto;
-  gap: 10px;
-  align-items: center;
-  padding-bottom: 16px;
-}
-
-.level-left, .level-right {
+/* ===== 暂停弹窗 ===== */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
   display: flex;
   align-items: center;
-  gap: 5px;
-  padding: 8px 14px;
-  border-radius: 22px;
+  justify-content: center;
+  z-index: 100;
+  animation: fadeIn 0.3s ease;
 }
 
-.level-score {
-  font-size: 16px;
-  font-weight: 800;
-  color: var(--text-primary);
-  letter-spacing: -0.5px;
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
-.level-center {
+.modal-content {
+  width: 85%;
+  max-width: 400px;
+  background: white;
+  border-radius: 36px;
+  padding: 40px 32px;
+  position: relative;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+  animation: slideUp 0.3s ease;
+}
+
+@keyframes slideUp {
+  from { transform: translateY(30px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+.pause-overlay {
+  backdrop-filter: blur(8px);
+}
+
+.pause-modal {
   text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
 }
 
-.level-label {
-  font-size: 9px;
-  color: var(--text-secondary);
-  font-weight: 500;
+.pause-icon {
+  width: 80px;
+  height: 80px;
+  background: linear-gradient(135deg, #F8F4EE, #E8E4DE);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
 }
 
-.level-number {
-  font-size: 16px;
+.pause-title {
+  font-size: 28px;
   font-weight: 800;
   color: var(--text-primary);
 }
 
-.level-dots {
+.pause-subtitle {
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.pause-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  margin-top: 8px;
+}
+
+.pause-btn-option {
   display: flex;
   align-items: center;
-  gap: 0;
   justify-content: center;
-  margin-top: 4px;
+  gap: 8px;
+  height: 52px;
+  border-radius: 26px;
+  border: none;
+  font-size: 16px;
+  font-weight: 700;
+  color: white;
+  cursor: pointer;
+  font-family: inherit;
+  transition: transform 0.15s ease, box-shadow 0.2s ease;
 }
 
-.mini-dot {
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-  background: #E8E4DE;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+.pause-btn-option:active {
+  transform: scale(0.97);
 }
 
-.mini-dot.done {
-  background: var(--green);
+.btn-resume {
+  background: linear-gradient(135deg, #45D36B, #29D7B8);
+  box-shadow: 0 4px 16px rgba(69, 211, 107, 0.3);
 }
 
-.mini-dot.flag {
-  background: transparent;
-  border: 1.5px solid #D7D1CB;
+.btn-exit {
+  background: linear-gradient(135deg, #FF6A6A, #FF4B4B);
+  box-shadow: 0 4px 16px rgba(255, 74, 74, 0.3);
 }
 
-.mini-line {
-  width: 14px;
-  height: 2px;
-  background: #E8E4DE;
+.btn-resume:hover,
+.btn-resume:focus {
+  box-shadow: 0 6px 20px rgba(69, 211, 107, 0.4);
 }
 
-.mini-line.fill {
-  background: var(--green);
+.btn-exit:hover,
+.btn-exit:focus {
+  box-shadow: 0 6px 20px rgba(255, 74, 74, 0.4);
 }
 </style>
